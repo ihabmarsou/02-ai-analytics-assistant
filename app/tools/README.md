@@ -34,7 +34,7 @@ Permet à l'assistant de répondre aux questions chiffrées (chiffre d'affaires,
              ▼
 ┌─────────────────────────────────────────────────────────────────────────┐
 │ 2. Génération SQL : query_sales_database() ──► Gemini (SQLQueryOutput)  │
-│    • Contraint le LLM à renvoyoyer uniquement du code SQL structuré     │
+│    • Contraint le LLM à renvoyer uniquement du code SQL structuré       │
 └─────────────────────────────────────────────────────────────────────────┘
              │ (Requête brute)
              ▼

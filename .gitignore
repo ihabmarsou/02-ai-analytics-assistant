@@ -3,3 +3,6 @@ data/
 nchroma_db/
 __pycache__/
 *.py[cod]
+
+.pytest_cache/
+static/charts/*.png

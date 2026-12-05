@@ -48,26 +48,26 @@ Contrairement aux outils appelés à chaque question utilisateur, ce pipeline s'
 
 ### 1. Constantes de configuration
 * **`PDF_DIR = Path("data/pdfs")`** : chemin du dossier source contenant les documents PDF à indexer.
-* **`COLLECTION_NAME = "olist_business_docs"`** : nom de la table (collection) dans ChromaDB. Cette constante est importée directement par `app/tools/rag_tool.py` pour garantir que l'indexation et la recherche pointent exactement vers le même espace.
+* **`COLLECTION_NAME = "olist_business_docs"`** : nom de la collection dans ChromaDB. Cette constante est importée directement par `app/tools/rag_tool.py` pour garantir que l'indexation et la recherche pointent vers le même espace.
 
 ### 2. La fonction `ingest_pdfs() -> None`
-C'est la fonction principale du script. Elle orchestre l'indexation complète en 4 étapes :
+Elle orchestre l'indexation complète en 4 étapes :
 
 1. **Vérification et nettoyage (`shutil.rmtree`)**
    * Récupère le dossier de stockage cible (`chroma_db/` par défaut via `get_settings()`).
    * Vérifie la présence d'au moins un fichier `.pdf` dans `data/pdfs/` (lève une erreur `FileNotFoundError` si le dossier est vide).
-   * Si un dossier `chroma_db/` existe déjà, il est supprimé avant la reconstruction afin d'éviter d'enregistrer des paragraphes en double.
+   * Supprime l'éventuel dossier `chroma_db/` existant avant reconstruction afin d'éviter d'enregistrer des paragraphes en double.
 
 2. **Lecture des PDF et étiquetage des sources (`PyPDFLoader`)**
    * Parcourt chaque fichier PDF par ordre alphabétique et extrait son texte page par page.
-   * Ajoute explicitement la clé `doc.metadata["source_file"] = pdf_path.name` sur chaque page. Cette métadonnée permet à l'agent IA de citer le nom exact du document et le numéro de page dans ses réponses.
+   * Ajoute explicitement la clé `doc.metadata["source_file"] = pdf_path.name` sur chaque page afin que l'agent puisse citer le nom exact du document et le numéro de page.
 
 3. **Découpage intelligent en morceaux (`RecursiveCharacterTextSplitter`)**
    * Découpe les pages en blocs (*chunks*) de **`chunk_size=600`** caractères maximum, en privilégiant les coupures naturelles (`\n\n`, `\n`, `. `).
-   * Applique un chevauchement de **`chunk_overlap=100`** caractères entre deux morceaux consécutifs : la fin d'un bloc est recopiée au début du suivant pour éviter de couper une règle métier ou une condition en deux sans contexte.
+   * Applique un chevauchement de **`chunk_overlap=100`** caractères entre deux morceaux consécutifs pour éviter de couper une règle métier ou une condition en deux sans contexte.
 
 4. **Calcul des embeddings et sauvegarde (`Chroma.from_documents`)**
-   * Envoie chaque morceau de texte au modèle **`gemini-embedding-001`** (fourni par `get_embeddings()` dans `app/config.py`) pour le convertir en vecteur numérique représentant son sens.
+   * Envoie chaque morceau de texte au modèle **`gemini-embedding-001`** (via `get_embeddings()` dans `app/config.py`) pour le convertir en vecteur numérique représentant son sens.
    * Enregistre les textes, leurs vecteurs et leurs métadonnées sur le disque dans `chroma_db/`.
 
 ---
@@ -75,8 +75,6 @@ C'est la fonction principale du script. Elle orchestre l'indexation complète en
 ## Utilisation
 
 ### Lancer ou mettre à jour l'indexation
-Exécuter cette commande depuis la racine du projet :
-
 ```bash
 uv run python -m app.rag.ingest_pdf
 ```
