@@ -2,6 +2,19 @@
 
 Ce dossier contient la logique de préparation de la base de connaissances documentaire (**RAG** — *Retrieval-Augmented Generation*). Son rôle est de transformer les fichiers PDF internes de l'entreprise en une base de recherche vectorielle locale (`chroma_db/`), prête à être interrogée par l'outil `app/tools/rag_tool.py`.
 
+## Principe général du RAG (vulgarisation)
+
+Le RAG consiste à rassembler les documents d'une entreprise, à découper chaque fichier en sous-parties, à convertir ces morceaux en vecteurs numériques (*embeddings*) et à les placer dans un espace vectoriel. Lorsqu'une requête (question) est reçue, elle est projetée dans ce même espace vectoriel : on sélectionne uniquement les embeddings les plus proches du sens de la question, puis on renvoie les textes associés avec leurs informations d'origine (nom du document et numéro de page).
+
+Dans ce projet, le mécanisme est réparti entre trois fichiers :
+* **Phase 1 — Indexation (*Retrieval* hors ligne) :** `app/rag/ingest_pdf.py` découpe les PDF et stocke leurs vecteurs dans `chroma_db/`.
+* **Phase 2 — Recherche (*Retrieval* en temps réel) :** `app/tools/rag_tool.py` projette la question dans `chroma_db/` et récupère les 4 passages les plus proches avec leurs métadonnées.
+* **Phase 3 — Rédaction (*Generation*) :** `app/agent/graph.py` transmet ces 4 extraits à Gemini pour formuler une réponse claire en français avec citations de sources.
+
+---
+
+## Fichiers du dossier
+
 | Fichier | Rôle | Exécution |
 | :--- | :--- | :--- |
 | `__init__.py` | Déclare `app/rag` comme un package Python importable (permet d'exporter `COLLECTION_NAME`). | Automatique à l'import |

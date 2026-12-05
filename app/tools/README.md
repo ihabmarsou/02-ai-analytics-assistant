@@ -82,6 +82,14 @@ uv run python -c "from app.tools.sql_tool import query_sales_database; print(que
 
 ## 2. `rag_tool.py` — Recherche sémantique dans les PDF (`RAG`)
 
+blabla:
+Pour vulgariser, le RAG (*Retrieval-Augmented Generation*) consiste à rassembler les documents internes d'une entreprise, à découper chaque fichier en sous-parties (morceaux de texte), à convertir ces morceaux en vecteurs numériques (*embeddings*) et à les placer dans un espace vectoriel (`chroma_db/`). Lorsqu'une question arrive, elle est projetée dans ce même espace vectoriel : on sélectionne uniquement les embeddings les plus proches du sens de la question, et on renvoie les textes associés avec leurs informations d'origine (nom du fichier PDF et numéro de page).
+
+Concrètement, le processus se divise en deux étapes :
+- **Le « R » (*Retrieval* — Récupération) :** assuré par `app/rag/ingest_pdf.py` (indexation préalable des PDF) puis par `app/tools/rag_tool.py` (recherche des 4 passages les plus proches et renvoi des extraits sourcés).
+- **Le « G » (*Generation* — Génération) :** assuré ensuite par l'agent (`app/agent/graph.py`), qui lit ces 4 extraits bruts et rédige une réponse claire et synthétique en français tout en citant ses sources.
+blabla:
+
 ### Rôle
 Permet de retrouver les règles internes de l'entreprise (politique SAV et garanties, surcoûts logistiques par État brésilien, grille des commissions par catégorie) en citant le nom du fichier PDF et le numéro de page.
 
@@ -108,6 +116,10 @@ uv run python -c "from app.tools.rag_tool import search_company_documents; print
 ---
 
 ## 3. `web_tool.py` — Recherche externe (Tavily)
+
+blabla:
+Ce fichier joue le rôle de fenêtre sur Internet : lorsque l'utilisateur pose une question qui nécessite une information externe ou en temps réel absente de PostgreSQL et des PDF internes (comme le taux de change actuel BRL/EUR), l'agent envoie une requête à l'API Tavily. Contrairement à un moteur de recherche classique qui renvoie des pages HTML encombrées, Tavily visite les sites, extrait uniquement le contenu utile et renvoie les 3 meilleurs résultats accompagnés de leurs URL sources afin que Gemini puisse effectuer son calcul et citer ses références.
+blabla:
 
 ### Rôle
 Fournit un accès aux données externes ou d'actualité absentes de PostgreSQL et des PDF internes (taux de change BRL/EUR, contexte macroéconomique e-commerce, réglementation).
