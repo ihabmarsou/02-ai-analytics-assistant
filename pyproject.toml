@@ -7,7 +7,26 @@ authors = [
     { name = "ihabmarsou", email = "ihabmarsou@gmail.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "chromadb>=1.5.9",
+    "fastapi>=0.165.1",
+    "fpdf2>=2.9.0",
+    "langchain>=1.5.2",
+    "langchain-chroma>=1.2.0",
+    "langchain-community>=0.4.2",
+    "langchain-google-genai>=4.5.4",
+    "langchain-tavily>=0.2.18",
+    "langgraph>=1.2.25",
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.2",
+    "psycopg[binary]>=3.3.9",
+    "pydantic-settings>=2.16.4",
+    "pypdf>=7.2.0",
+    "python-dotenv>=1.2.4",
+    "sqlalchemy>=2.1.9",
+    "tabulate>=0.10.0",
+    "uvicorn>=0.55.0",
+]
 
 [project.scripts]
 02-ai-analytics-assistant = "02_ai_analytics_assistant:main"
@@ -15,3 +34,9 @@ dependencies = []
 [build-system]
 requires = ["uv_build>=0.12.19,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+]
